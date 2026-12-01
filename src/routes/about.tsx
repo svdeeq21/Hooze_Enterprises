@@ -4,16 +4,30 @@ import { Button } from "@/components/ui/button";
 import { PageShell } from "@/components/site/PageShell";
 import { ArrowLink, Eyebrow } from "@/components/site/primitives";
 import { seo } from "@/lib/seo";
-import { siteConfig } from "@/lib/site-config";
+import { serviceLocations, siteConfig } from "@/lib/site-config";
 
 export const Route = createFileRoute("/about")({
-  head: () =>
-    seo({
-      title: "About Hooze Enterprises | Engineering-led AI and automation",
+  head: () => ({
+    ...seo({
+      title: "About Hooze Enterprises | Nigeria's Premier Digital Engineering Studio",
       description:
-        "Hooze Enterprises is led by engineer Sadiq Shehu and builds practical AI products, automation and software for Nigerian businesses.",
+        "Hooze Enterprises is Nigeria's engineering-led digital studio, founded by Sadiq Shehu. We build websites, apps, automation and AI systems for businesses across Lagos, Abuja, Port Harcourt and Nigeria.",
       path: "/about",
     }),
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Home", item: siteConfig.url },
+            { "@type": "ListItem", position: 2, name: "About", item: `${siteConfig.url}/about` },
+          ],
+        }),
+      },
+    ],
+  }),
   component: About,
 });
 
@@ -54,10 +68,11 @@ function About() {
               We don’t build for the <span className="text-amber">ordinary.</span>
             </h1>
             <p className="mt-8 max-w-[620px] text-base leading-7 text-foreground/80">
-              Hooze Enterprises exists to build technology that moves businesses forward. Our
-              flagship product, Hooze AI, helps WhatsApp-first businesses manage customer
-              conversations. Alongside it, we take on custom AI applications, automation and
-              software for businesses with problems that off-the-shelf tools don’t solve.
+              Hooze Enterprises is Nigeria’s premier digital engineering studio. We build websites,
+              mobile apps, automation systems and AI products for businesses that want to operate
+              at the highest level. From our flagship product Hooze AI to bespoke custom
+              engineering, we serve clients across {serviceLocations.primary.join(", ")} and
+              every Nigerian state — remote-first, global by design.
             </p>
           </div>
           <div className="col-span-12 border-t border-border pt-6 md:col-span-3 md:col-start-10 md:border-l md:border-t-0 md:pl-7 md:pt-0">

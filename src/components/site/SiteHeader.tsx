@@ -7,11 +7,10 @@ import { siteConfig } from "@/lib/site-config";
 import logoImage from "@/assets/hooze-logo-160.png";
 
 const navItems = [
-  ["Hooze AI", "hooze-ai"],
-  ["Engineering", "engineering"],
-  ["Our work", "work"],
-  ["About", "about"],
-  ["Free guide", "guide"],
+  { label: "Services", to: "/services" as const, hash: undefined },
+  { label: "Our work", to: "/" as const, hash: "work" },
+  { label: "About", to: "/about" as const, hash: undefined },
+  { label: "Free guide", to: "/" as const, hash: "guide" },
 ] as const;
 
 export function SiteHeader({ solid = false }: { solid?: boolean }) {
@@ -26,7 +25,6 @@ export function SiteHeader({ solid = false }: { solid?: boolean }) {
     return () => window.removeEventListener("scroll", update);
   }, []);
 
-  // Escape closes the mobile menu and returns focus to its button.
   useEffect(() => {
     if (!menuOpen) return;
     const onKey = (event: KeyboardEvent) => {
@@ -66,25 +64,23 @@ export function SiteHeader({ solid = false }: { solid?: boolean }) {
           </span>
         </Link>
         <nav aria-label="Main navigation" className="hidden items-center gap-7 lg:flex">
-          {navItems.map(([label, id]) => (
+          {navItems.map(({ label, to, hash }) => (
             <Link
-              key={id}
-              to="/"
-              hash={id}
+              key={label}
+              to={to}
+              hash={hash}
               className="text-xs text-muted-foreground transition-colors hover:text-foreground"
             >
               {label}
             </Link>
           ))}
           <Button asChild size="sm" className="ml-1 h-10 rounded-sm px-4 text-xs">
-            <a
-              href={siteConfig.productUrl}
-              target="_blank"
-              rel="noreferrer"
-              onClick={() => track("cta_explore_hooze_ai", { location: "header" })}
+            <Link
+              to="/start-a-project"
+              onClick={() => track("cta_custom_project", { location: "header" })}
             >
-              Explore Hooze AI <ArrowUpRight aria-hidden="true" />
-            </a>
+              Start a project <ArrowUpRight aria-hidden="true" />
+            </Link>
           </Button>
         </nav>
         <Button
@@ -106,11 +102,11 @@ export function SiteHeader({ solid = false }: { solid?: boolean }) {
           aria-label="Mobile navigation"
           className="max-h-[calc(100svh-76px)] overflow-y-auto border-t border-border bg-background px-5 py-4 lg:hidden"
         >
-          {navItems.map(([label, id], index) => (
+          {navItems.map(({ label, to, hash }, index) => (
             <Link
-              key={id}
-              to="/"
-              hash={id}
+              key={label}
+              to={to}
+              hash={hash}
               onClick={closeMenu}
               className="flex items-center justify-between border-b border-border py-4 text-base"
             >
@@ -127,9 +123,15 @@ export function SiteHeader({ solid = false }: { solid?: boolean }) {
             <ArrowUpRight aria-hidden="true" className="size-4 text-muted-foreground" />
           </Link>
           <Button asChild className="mt-5 h-11 w-full rounded-sm">
-            <a href={siteConfig.productUrl} target="_blank" rel="noreferrer" onClick={closeMenu}>
-              Explore Hooze AI <ArrowUpRight aria-hidden="true" />
-            </a>
+            <Link
+              to="/start-a-project"
+              onClick={() => {
+                closeMenu();
+                track("cta_custom_project", { location: "mobile-menu" });
+              }}
+            >
+              Start a project <ArrowUpRight aria-hidden="true" />
+            </Link>
           </Button>
         </nav>
       )}

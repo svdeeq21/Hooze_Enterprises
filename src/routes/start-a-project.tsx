@@ -10,13 +10,14 @@ import { mailtoUrl, siteConfig, whatsappUrl } from "@/lib/site-config";
 export const Route = createFileRoute("/start-a-project")({
   validateSearch: (search: Record<string, unknown>): { topic?: string } =>
     typeof search["topic"] === "string" ? { topic: search["topic"] } : {},
-  head: () =>
-    seo({
-      title: "Start a project | Hooze Enterprises",
+  head: () => ({
+    ...seo({
+      title: "Start a Project | Website, App, Automation & AI — Hooze Enterprises Nigeria",
       description:
-        "Tell Hooze Enterprises what you need to build or automate. A short form, and a reply from a real person.",
+        "Tell Hooze Enterprises what you need to build: a website, app, automation, AI system or custom software. We serve businesses across Lagos, Abuja, Port Harcourt, Kano and all of Nigeria.",
       path: "/start-a-project",
     }),
+  }),
   component: StartAProject,
 });
 

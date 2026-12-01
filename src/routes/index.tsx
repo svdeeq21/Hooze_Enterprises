@@ -5,9 +5,11 @@ import {
   Cable,
   CircleDot,
   FileText,
+  Globe,
   Layers3,
   MessageCircle,
-  ShoppingBag,
+  ShoppingCart,
+  Smartphone,
   Sparkles,
   Wrench,
   Workflow,
@@ -19,8 +21,14 @@ import { PageShellHome } from "@/components/site/PageShellHome";
 import { ArrowLink, Eyebrow } from "@/components/site/primitives";
 import { track } from "@/lib/analytics";
 import { additionalSectors, industries } from "@/lib/industries";
-import { seo } from "@/lib/seo";
-import { caseStudyPath, mailtoUrl, siteConfig, whatsappUrl } from "@/lib/site-config";
+import { breadcrumbSchema, organizationSchema, seo } from "@/lib/seo";
+import {
+  caseStudyPath,
+  mailtoUrl,
+  serviceLocations,
+  siteConfig,
+  whatsappUrl,
+} from "@/lib/site-config";
 import heroImage1280 from "@/assets/hooze-hero-1280.webp";
 import heroImage1920 from "@/assets/hooze-hero-1920.webp";
 import heroImage2560 from "@/assets/hooze-hero-2560.webp";
@@ -28,20 +36,20 @@ import heroImage2560 from "@/assets/hooze-hero-2560.webp";
 const challenges = [
   {
     number: "01",
-    title: "Missed enquiries",
-    text: "Customer conversations get lost, answered late, or left without a clear next step.",
-    icon: MessageCircle,
+    title: "No digital presence",
+    text: "Businesses lose customers every day to competitors who show up online when they don't. A website that actually converts is not optional.",
+    icon: Globe,
   },
   {
     number: "02",
-    title: "Repetitive work",
-    text: "People spend valuable time repeating manual steps that a better system could handle.",
+    title: "Repetitive manual work",
+    text: "Teams spend valuable hours on tasks a well-built system could handle automatically — enquiries, follow-ups, reports.",
     icon: Workflow,
   },
   {
     number: "03",
     title: "Disconnected tools",
-    text: "Important information sits across inboxes and software that do not work together.",
+    text: "Data lives in inboxes, spreadsheets and apps that don't talk to each other. The result: slow decisions and missed opportunities.",
     icon: Layers3,
   },
 ];
@@ -49,25 +57,39 @@ const challenges = [
 const approach = [
   {
     number: "01",
-    title: "Understand the process first",
-    text: "We map how the work actually happens before choosing any tool, including whether software is needed at all.",
+    title: "Understand the problem first",
+    text: "We map how the work actually happens before recommending any tool, including whether software is needed at all.",
     icon: CircleDot,
   },
   {
     number: "02",
-    title: "Use AI where it earns its place",
-    text: "If a checklist or a simple automation solves it, we say so. AI goes where language, judgement or context genuinely matter.",
+    title: "Engineer the right solution",
+    text: "Website, app, automation or AI — we choose the right tool for your problem, not the one that's most impressive.",
     icon: Sparkles,
   },
   {
     number: "03",
-    title: "Build it to be maintained",
-    text: "Clear handoffs to your team, human oversight where it matters, and systems that can be improved over time.",
+    title: "Build it to last",
+    text: "Clear handoffs, human oversight where it matters, and systems your team can maintain, improve and trust.",
     icon: Wrench,
   },
 ];
 
 const services = [
+  {
+    title: "Website Design & Development",
+    text: "Responsive, fast-loading websites engineered to rank on search and represent your brand at its best — corporate sites, landing pages, portfolios and more.",
+    fit: "Any business that needs to show up online and convert visitors.",
+    topic: "website",
+    icon: Globe,
+  },
+  {
+    title: "Mobile & Web App Development",
+    text: "Custom applications built from the ground up: web apps, mobile apps and MVPs engineered to solve your specific operational problem.",
+    fit: "Teams with a workflow that no existing software covers.",
+    topic: "app-development",
+    icon: Smartphone,
+  },
   {
     title: "AI-powered applications",
     text: "Software that uses AI to do useful business tasks: answering questions from your own information, sorting requests and assisting your team.",
@@ -77,21 +99,28 @@ const services = [
   },
   {
     title: "Business automation",
-    text: "Stop relying on people to remember every repetitive task. We connect your tools and automate workflows around enquiries, notifications and reporting.",
+    text: "Connect your tools and automate workflows around enquiries, notifications and reporting. Stop relying on people to remember every repetitive step.",
     fit: "Businesses whose work moves between chats, sheets and inboxes.",
     topic: "automation",
     icon: Workflow,
   },
   {
+    title: "E-commerce Solutions",
+    text: "Full-featured online stores with payment integration, inventory management and customer workflows — built for Nigerian and international markets.",
+    fit: "Businesses selling products or services online.",
+    topic: "ecommerce",
+    icon: ShoppingCart,
+  },
+  {
     title: "Custom business software",
-    text: "Systems built around how your company operates, instead of forcing your company to fit generic software.",
+    text: "CRMs, ERPs, internal tools and bespoke systems built around how your company actually operates, instead of forcing your team to fit generic software.",
     fit: "Operations that off-the-shelf tools do not quite cover.",
     topic: "custom-software",
     icon: Layers3,
   },
   {
     title: "AI integrations",
-    text: "Connect AI capabilities to the tools you already use, so you do not have to replace what works.",
+    text: "Connect AI capabilities to the tools you already use, so you don't have to replace what works. WhatsApp, Slack, your CRM — wherever the work happens.",
     fit: "Teams happy with their tools but short of connections between them.",
     topic: "integration",
     icon: Cable,
@@ -102,17 +131,17 @@ const engagementSteps = [
   {
     number: "01",
     title: "Discovery",
-    text: "We learn your business, the existing workflow and the actual operational problem.",
+    text: "We learn your business, the existing workflow and the actual operational problem before writing a single line of code.",
   },
   {
     number: "02",
     title: "Solution design",
-    text: "We define the right solution, its scope, requirements and an implementation plan.",
+    text: "We define the right solution, its scope, requirements and an implementation plan — website, app, automation or AI.",
   },
   {
     number: "03",
     title: "Engineering and deployment",
-    text: "We build, test, integrate and deploy the agreed system.",
+    text: "We build, test, integrate and deploy the agreed system to production.",
   },
   {
     number: "04",
@@ -124,10 +153,10 @@ const engagementSteps = [
 export const Route = createFileRoute("/")({
   component: HomePage,
   head: () => {
+    const locationStr = serviceLocations.primary.join(", ");
     const base = seo({
-      title: "Hooze Enterprises | AI Products, Automation & Software Engineering",
-      description:
-        "Hooze Enterprises builds Hooze AI, a WhatsApp-first conversational sales system, plus custom AI applications, business automation and software for businesses in Nigeria.",
+      title: `Hooze Enterprises | Website Design, App Development & AI Solutions — Nigeria`,
+      description: `Nigeria's premier digital engineering studio. We build websites, apps, automations and AI systems for businesses in ${locationStr} and across all Nigerian states. Start a project today.`,
       path: "/",
     });
     return {
@@ -135,17 +164,13 @@ export const Route = createFileRoute("/")({
       scripts: [
         {
           type: "application/ld+json",
-          children: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "Organization",
-            name: siteConfig.name,
-            url: siteConfig.url,
-            logo: `${siteConfig.url}/logo.png`,
-            description:
-              "AI products, business automation and custom software engineering company based in Nigeria.",
-            slogan: siteConfig.tagline,
-            areaServed: "NG",
-          }),
+          children: JSON.stringify(organizationSchema()),
+        },
+        {
+          type: "application/ld+json",
+          children: JSON.stringify(
+            breadcrumbSchema([{ name: "Home", path: "/" }]),
+          ),
         },
       ],
     };
@@ -177,50 +202,53 @@ function HomePage() {
           <div className="col-span-12 max-w-[960px] lg:col-span-9">
             <div className="rise mb-7 flex items-center gap-3" style={{ animationDelay: "80ms" }}>
               <span className="size-1.5 rounded-full bg-amber" />
-              <Eyebrow>HOOZE ENTERPRISES · NIGERIA</Eyebrow>
+              <Eyebrow>
+                HOOZE ENTERPRISES · NIGERIA · {serviceLocations.primary.join(" · ")}
+              </Eyebrow>
             </div>
             <h1
               id="hero-title"
               className="rise max-w-[940px] font-display text-4xl font-black leading-[1.04] sm:text-5xl md:text-6xl xl:text-[4.25rem]"
               style={{ animationDelay: "180ms" }}
             >
-              AI products and business systems that solve{" "}
-              <span className="text-amber">real operational problems.</span>
+              Nigeria's digital engineering studio.{" "}
+              <span className="text-amber">
+                Websites, apps, automation and AI — built for the best.
+              </span>
             </h1>
             <p
               className="rise mt-7 max-w-[600px] text-base leading-7 text-foreground/80 md:mt-9 md:text-lg md:leading-8"
               style={{ animationDelay: "300ms" }}
             >
-              From Hooze AI, our WhatsApp-first conversational sales system, to custom AI
-              applications and business automation, we engineer practical technology around the way
-              businesses actually work.
+              From bespoke websites and mobile apps to business automation and AI systems, Hooze
+              Enterprises engineers the digital infrastructure that gives your business an
+              operational advantage.
             </p>
             <p
               className="rise mt-4 max-w-[600px] text-sm leading-6 text-muted-foreground"
               style={{ animationDelay: "360ms" }}
             >
-              Built for WhatsApp-first businesses and teams that need better customer operations.
+              Serving businesses across Lagos, Abuja, Port Harcourt, Kano and every Nigerian state.
+              Remote-first. Global reach.
             </p>
             <div
               className="rise mt-8 flex flex-wrap items-center gap-x-7 gap-y-4"
               style={{ animationDelay: "420ms" }}
             >
               <Button asChild size="lg" className="h-12 rounded-sm px-6 text-sm">
-                <a
-                  href={siteConfig.productUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={() => track("cta_explore_hooze_ai", { location: "hero" })}
+                <Link
+                  to="/start-a-project"
+                  onClick={() => track("cta_custom_project", { location: "hero" })}
                 >
-                  Explore Hooze AI <ArrowUpRight aria-hidden="true" />
-                </a>
+                  Start a project <ArrowUpRight aria-hidden="true" />
+                </Link>
               </Button>
               <Link
-                to="/start-a-project"
-                onClick={() => track("cta_custom_project", { location: "hero" })}
+                to="/services"
+                onClick={() => track("cta_view_services", { location: "hero" })}
                 className="inline-flex min-h-11 items-center gap-2 border-b border-foreground/40 text-sm text-foreground transition-colors hover:border-amber hover:text-amber"
               >
-                Discuss a custom project <ArrowUpRight aria-hidden="true" className="size-4" />
+                See all services <ArrowUpRight aria-hidden="true" className="size-4" />
               </Link>
             </div>
           </div>
@@ -247,7 +275,7 @@ function HomePage() {
               </p>
             </a>
             <a
-              href="#problems"
+              href="#stats"
               className="hidden items-center gap-3 text-xs uppercase tracking-[0.13em] text-muted-foreground transition-colors hover:text-foreground lg:flex"
             >
               <span className="scroll-dot inline-flex size-8 items-center justify-center rounded-full border border-border">
@@ -262,15 +290,54 @@ function HomePage() {
         </span>
       </section>
 
+      {/* TRUST STATS */}
+      <section
+        id="stats"
+        aria-label="At a glance"
+        className="scroll-mt-20 border-b border-border bg-surface"
+      >
+        <div className="mx-auto max-w-[1440px] px-5 md:px-10 xl:px-16">
+          <dl className="grid grid-cols-2 divide-x divide-y divide-border md:grid-cols-4 md:divide-y-0">
+            {[
+              {
+                value: siteConfig.stats.projectsDelivered,
+                label: "Projects delivered",
+              },
+              {
+                value: "8",
+                label: "Digital services",
+              },
+              {
+                value: siteConfig.stats.industriesServed,
+                label: "Industries served",
+              },
+              {
+                value: "NG · Remote",
+                label: "Lagos · Abuja · PH · Kano",
+              },
+            ].map(({ value, label }) => (
+              <div key={label} className="flex flex-col gap-1 px-5 py-6 md:px-8 md:py-8">
+                <dd className="font-display text-3xl font-semibold text-amber md:text-4xl">
+                  {value}
+                </dd>
+                <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+                  {label}
+                </dt>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
       {/* PROBLEMS */}
       <section id="problems" className="scroll-mt-20 bg-background py-24 md:py-36">
         <div className="mx-auto max-w-[1440px] px-5 md:px-10 xl:px-16">
           <div className="grid grid-cols-12 gap-y-10 md:gap-8">
             <div className="reveal col-span-12 md:col-span-5">
-              <Eyebrow>THE OPERATIONAL COST</Eyebrow>
+              <Eyebrow>THE PROBLEM</Eyebrow>
               <h2 className="mt-6 max-w-[540px] font-display text-4xl font-semibold leading-[1.08] md:text-5xl">
-                Your business shouldn’t depend on{" "}
-                <span className="text-muted-foreground">workarounds.</span>
+                Your business is losing ground to{" "}
+                <span className="text-muted-foreground">better-built competitors.</span>
               </h2>
             </div>
             <div className="col-span-12 flex flex-col md:col-span-7">
@@ -300,6 +367,74 @@ function HomePage() {
         </div>
       </section>
 
+      {/* SERVICES */}
+      <section id="services" className="scroll-mt-20 py-24 md:py-32">
+        <div className="mx-auto max-w-[1440px] px-5 md:px-10 xl:px-16">
+          <div className="mb-14 grid grid-cols-12 items-end gap-x-0 gap-y-8 md:gap-x-8 md:mb-16">
+            <div className="reveal col-span-12 md:col-span-7">
+              <Eyebrow>WHAT WE BUILD</Eyebrow>
+              <h2 className="mt-6 max-w-[700px] font-display text-4xl font-semibold leading-[1.05] md:text-5xl">
+                Every digital solution your business needs, under one roof.
+              </h2>
+            </div>
+            <div className="reveal col-span-12 md:col-span-4 md:col-start-9">
+              <p className="text-sm leading-6 text-muted-foreground">
+                From your first website to a full-stack AI system — we engineer the right solution
+                for where your business is and where it's going.
+              </p>
+              <div className="mt-5">
+                <ArrowLink to="/services" event="cta_view_services">
+                  See all services
+                </ArrowLink>
+              </div>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 border-l border-t border-border md:grid-cols-2 xl:grid-cols-3">
+            {services.slice(0, 6).map((service) => {
+              const Icon = service.icon;
+              return (
+                <article
+                  key={service.title}
+                  className="reveal flex flex-col border-b border-r border-border p-6 transition-colors hover:bg-surface md:p-8"
+                >
+                  <Icon aria-hidden="true" className="size-5 text-amber" />
+                  <h3 className="mt-5 font-display text-xl font-semibold md:text-2xl">
+                    {service.title}
+                  </h3>
+                  <p className="mt-3 max-w-[460px] text-sm leading-6 text-muted-foreground">
+                    {service.text}
+                  </p>
+                  <p className="mt-4 text-xs leading-5 text-foreground/80">
+                    <span className="font-mono uppercase tracking-[0.1em] text-muted-foreground">
+                      Good for:{" "}
+                    </span>
+                    {service.fit}
+                  </p>
+                  <Link
+                    to="/start-a-project"
+                    search={{ topic: service.topic }}
+                    onClick={() =>
+                      track("cta_custom_project", { location: "service", topic: service.topic })
+                    }
+                    className="mt-auto inline-flex min-h-11 items-center gap-2 pt-5 text-xs font-medium text-amber"
+                  >
+                    Discuss this project <ArrowUpRight aria-hidden="true" className="size-3.5" />
+                  </Link>
+                </article>
+              );
+            })}
+          </div>
+          <div className="reveal mt-8 flex items-center justify-between gap-5">
+            <p className="text-sm text-muted-foreground">
+              Also: AI integrations, WhatsApp Business, e-commerce and more.
+            </p>
+            <ArrowLink to="/services" event="cta_view_services">
+              View all 8 services
+            </ArrowLink>
+          </div>
+        </div>
+      </section>
+
       {/* APPROACH */}
       <section
         id="approach"
@@ -314,8 +449,8 @@ function HomePage() {
               </h2>
             </div>
             <p className="reveal col-span-12 self-end text-sm leading-6 text-muted-foreground md:col-span-4 md:col-start-9">
-              We start with the problem, then choose the right answer: software, intelligence,
-              automation, or a simpler way forward.
+              We start with the problem, then choose the right answer: a website, an app,
+              automation, intelligence, or a simpler way forward.
             </p>
           </div>
           <div className="grid grid-cols-1 border-l border-t border-border md:grid-cols-3">
@@ -435,10 +570,10 @@ function HomePage() {
               <p className="mt-5 max-w-[590px] text-sm leading-6 text-muted-foreground">
                 A conversational sales system with lead qualification, conversation memory, property
                 retrieval, follow-up, escalation and human handoff, running for{" "}
-                {siteConfig.caseStudy.client}.
+                {siteConfig.caseStudy.client} in {siteConfig.caseStudy.place}.
               </p>
               <p className="mt-6 max-w-[560px] text-xs leading-5 text-muted-foreground">
-                Figures describe the system’s working dataset. They are not a claim of revenue or
+                Figures describe the system's working dataset. They are not a claim of revenue or
                 business impact.
               </p>
               <div className="mt-7">
@@ -451,77 +586,22 @@ function HomePage() {
         </div>
       </section>
 
-      {/* ENGINEERING */}
-      <section id="engineering" className="scroll-mt-20 py-24 md:py-32">
-        <div className="mx-auto max-w-[1440px] px-5 md:px-10 xl:px-16">
-          <div className="mb-14 grid grid-cols-12 items-end gap-x-0 gap-y-8 md:gap-x-8 md:mb-16">
-            <div className="reveal col-span-12 md:col-span-7">
-              <Eyebrow>CUSTOM ENGINEERING</Eyebrow>
-              <h2 className="mt-6 max-w-[700px] font-display text-4xl font-semibold leading-[1.05] md:text-5xl">
-                When off-the-shelf solutions aren’t enough.
-              </h2>
-            </div>
-            <div className="reveal col-span-12 md:col-span-4 md:col-start-9">
-              <p className="text-sm leading-6 text-muted-foreground">
-                Beyond Hooze AI, we build AI applications, automation and software around how your
-                business actually works.
-              </p>
-            </div>
-          </div>
-          <div className="grid grid-cols-1 border-l border-t border-border md:grid-cols-2">
-            {services.map((service) => {
-              const Icon = service.icon;
-              return (
-                <article
-                  key={service.title}
-                  className="reveal flex flex-col border-b border-r border-border p-6 md:p-8"
-                >
-                  <Icon aria-hidden="true" className="size-5 text-amber" />
-                  <h3 className="mt-5 font-display text-xl font-semibold md:text-2xl">
-                    {service.title}
-                  </h3>
-                  <p className="mt-3 max-w-[460px] text-sm leading-6 text-muted-foreground">
-                    {service.text}
-                  </p>
-                  <p className="mt-4 text-xs leading-5 text-foreground/80">
-                    <span className="font-mono uppercase tracking-[0.1em] text-muted-foreground">
-                      Good for:{" "}
-                    </span>
-                    {service.fit}
-                  </p>
-                  <Link
-                    to="/start-a-project"
-                    search={{ topic: service.topic }}
-                    onClick={() =>
-                      track("cta_custom_project", { location: "service", topic: service.topic })
-                    }
-                    className="mt-auto inline-flex min-h-11 items-center gap-2 pt-5 text-xs font-medium text-amber"
-                  >
-                    Discuss this project <ArrowUpRight aria-hidden="true" className="size-3.5" />
-                  </Link>
-                </article>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
       {/* INDUSTRIES */}
       <section
         id="industries"
-        className="scroll-mt-20 border-y border-border bg-surface py-24 md:py-36"
+        className="scroll-mt-20 border-y border-border bg-background py-24 md:py-36"
       >
         <div className="mx-auto max-w-[1440px] px-5 md:px-10 xl:px-16">
           <div className="mb-12 grid grid-cols-12 items-end gap-x-0 gap-y-8 md:gap-x-8 md:mb-16">
             <div className="reveal col-span-12 md:col-span-7">
               <Eyebrow>WHO WE WORK WITH</Eyebrow>
               <h2 className="mt-6 max-w-[700px] font-display text-4xl font-semibold md:text-6xl">
-                Designed around the way your business works.
+                Every industry. Every stage. One studio.
               </h2>
             </div>
             <p className="reveal col-span-12 text-sm leading-6 text-muted-foreground md:col-span-4 md:col-start-9">
-              Hooze AI is deployed in real estate today. The other sectors show where the same
-              approach fits.
+              From real estate to education, hospitality to retail — we've worked across the
+              industries where digital execution matters most.
             </p>
           </div>
           <div className="grid grid-cols-1 border-l border-t border-border sm:grid-cols-2 xl:grid-cols-4">
@@ -543,7 +623,7 @@ function HomePage() {
                     />
                   ) : (
                     <div className="case-study-visual flex size-full items-center justify-center">
-                      <ShoppingBag
+                      <ShoppingCart
                         aria-hidden="true"
                         className="size-12 text-amber/80"
                         strokeWidth={1.25}
@@ -568,24 +648,22 @@ function HomePage() {
                     {industry.challenge}
                   </p>
                   <p className="mt-3 text-sm leading-6 text-foreground/85">{industry.solution}</p>
-                  <a
-                    href={siteConfig.productUrl}
-                    target="_blank"
-                    rel="noreferrer"
+                  <Link
+                    to="/start-a-project"
                     onClick={() =>
-                      track("cta_explore_hooze_ai", {
+                      track("cta_custom_project", {
                         location: "industry",
                         industry: industry.title,
                       })
                     }
                     className="mt-auto inline-flex min-h-11 items-center gap-2 pt-4 text-xs font-medium text-amber"
                   >
-                    Explore Hooze AI{" "}
+                    Start a project{" "}
                     <ArrowUpRight
                       aria-hidden="true"
                       className="size-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
                     />
-                  </a>
+                  </Link>
                 </div>
               </article>
             ))}
@@ -655,12 +733,12 @@ function HomePage() {
           <div className="reveal col-span-12 md:col-span-7">
             <Eyebrow>THE COMPANY</Eyebrow>
             <h2 className="mt-7 max-w-[700px] font-display text-4xl font-semibold leading-[1.05] md:text-6xl">
-              We don’t build for the <span className="text-amber">ordinary.</span>
+              We don't build for the <span className="text-amber">ordinary.</span>
             </h2>
             <p className="mt-8 max-w-[580px] text-base leading-7 text-foreground/80">
-              Hooze Enterprises builds technology that moves businesses forward. We combine
-              engineering discipline, intelligent systems and a commitment to execution, and we only
-              recommend AI where it genuinely helps.
+              Hooze Enterprises is Nigeria's engineering-led digital studio. We combine technical
+              precision, intelligent systems and a commitment to execution — building websites, apps,
+              automations and AI for businesses that want to operate at the highest level.
             </p>
             <div className="mt-8">
               <ArrowLink to="/about">About Hooze and its founder</ArrowLink>
@@ -714,16 +792,38 @@ function HomePage() {
             <div>
               <Eyebrow>YOUR NEXT MOVE</Eyebrow>
               <h2 className="mt-6 font-display text-5xl font-semibold leading-[0.98] md:text-7xl">
-                Let’s build
+                Let's build
                 <br />
                 what comes next.
               </h2>
             </div>
             <p className="max-w-[410px] text-sm leading-6 text-muted-foreground">
-              Two ways to start, depending on what you need.
+              Tell us what you need — a website, an app, an automation or something else entirely.
+              We'll tell you exactly how to build it.
             </p>
           </div>
           <div className="grid grid-cols-1 border-l border-border md:grid-cols-2">
+            <Link
+              to="/start-a-project"
+              onClick={() => track("cta_custom_project", { location: "final" })}
+              className="group flex min-h-[220px] flex-col justify-between border-b border-r border-border p-6 transition-colors hover:bg-surface md:min-h-[260px] md:p-8"
+            >
+              <div className="flex items-center justify-between">
+                <Eyebrow>START A PROJECT</Eyebrow>
+                <ArrowUpRight
+                  aria-hidden="true"
+                  className="size-5 text-amber transition-transform group-hover:-translate-y-1 group-hover:translate-x-1"
+                />
+              </div>
+              <div>
+                <h3 className="font-display text-2xl font-semibold">
+                  Website, app, automation or AI — let's scope it.
+                </h3>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  Fill in a short form and get a reply from a real engineer.
+                </p>
+              </div>
+            </Link>
             <a
               href={siteConfig.productUrl}
               target="_blank"
@@ -732,7 +832,7 @@ function HomePage() {
               className="group flex min-h-[220px] flex-col justify-between border-b border-r border-border p-6 transition-colors hover:bg-surface md:min-h-[260px] md:p-8"
             >
               <div className="flex items-center justify-between">
-                <Eyebrow>PATH A · HOOZE AI</Eyebrow>
+                <Eyebrow>PATH B · HOOZE AI</Eyebrow>
                 <ArrowUpRight
                   aria-hidden="true"
                   className="size-5 text-amber transition-transform group-hover:-translate-y-1 group-hover:translate-x-1"
@@ -747,27 +847,6 @@ function HomePage() {
                 </p>
               </div>
             </a>
-            <Link
-              to="/start-a-project"
-              onClick={() => track("cta_custom_project", { location: "final" })}
-              className="group flex min-h-[220px] flex-col justify-between border-b border-r border-border p-6 transition-colors hover:bg-surface md:min-h-[260px] md:p-8"
-            >
-              <div className="flex items-center justify-between">
-                <Eyebrow>PATH B · CUSTOM ENGINEERING</Eyebrow>
-                <ArrowUpRight
-                  aria-hidden="true"
-                  className="size-5 text-amber transition-transform group-hover:-translate-y-1 group-hover:translate-x-1"
-                />
-              </div>
-              <div>
-                <h3 className="font-display text-2xl font-semibold">
-                  Have a business problem that needs a technical solution?
-                </h3>
-                <p className="mt-2 text-sm text-muted-foreground">
-                  Tell us what you need to build or automate.
-                </p>
-              </div>
-            </Link>
           </div>
           <div className="mt-8 flex flex-col justify-between gap-5 border-b border-border pb-8 sm:flex-row sm:items-center">
             <p className="text-sm text-muted-foreground">

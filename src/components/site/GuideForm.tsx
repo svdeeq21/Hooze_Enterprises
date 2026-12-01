@@ -1,7 +1,7 @@
 import { useRef, useState, type FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowRight, Check, Download, Mail, UserRound } from "lucide-react";
+import { ArrowRight, Check, Download, Mail, Phone, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Field } from "@/components/site/primitives";
@@ -11,7 +11,7 @@ import { guideRequestSchema } from "@/lib/guide-request-schema";
 import { siteConfig } from "@/lib/site-config";
 
 type Status = "idle" | "submitting" | "success" | "error";
-type FieldErrors = Partial<Record<"fullName" | "email", string>>;
+type FieldErrors = Partial<Record<"fullName" | "phone" | "email", string>>;
 
 export function GuideForm() {
   const [status, setStatus] = useState<Status>("idle");
@@ -27,6 +27,7 @@ export function GuideForm() {
     const form = new FormData(event.currentTarget);
     const parsed = guideRequestSchema.safeParse({
       fullName: form.get("fullName"),
+      phone: form.get("phone"),
       email: form.get("email"),
       marketingConsent: consent,
       website: form.get("website") ?? "",
@@ -35,7 +36,8 @@ export function GuideForm() {
       const next: FieldErrors = {};
       for (const issue of parsed.error.issues) {
         const key = issue.path[0];
-        if ((key === "fullName" || key === "email") && !next[key]) next[key] = issue.message;
+        if ((key === "fullName" || key === "phone" || key === "email") && !next[key])
+          next[key] = issue.message;
       }
       setErrors(next);
       setStatus("error");
@@ -97,8 +99,7 @@ export function GuideForm() {
       </p>
       <h3 className="mt-3 font-display text-2xl font-semibold">Unlock the guide instantly.</h3>
       <p className="mt-2 text-sm leading-6 text-muted-foreground">
-        Enter your name and email and the download appears on this page straight away. Nothing is
-        sent to your inbox.
+        Enter your name and phone number and the download appears right here. Email is optional.
       </p>
       <div className="mt-6 grid gap-4">
         <Field id="guide-name" label="Your name" error={errors.fullName}>
@@ -120,7 +121,27 @@ export function GuideForm() {
             </div>
           )}
         </Field>
-        <Field id="guide-email" label="Email address" error={errors.email}>
+        <Field id="guide-phone" label="Phone number" error={errors.phone}>
+          {(aria) => (
+            <div className="relative">
+              <Phone
+                aria-hidden="true"
+                className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+              />
+              <Input
+                {...aria}
+                name="phone"
+                type="tel"
+                autoComplete="tel"
+                maxLength={30}
+                required
+                placeholder="+234 800 000 0000"
+                className="h-11 rounded-sm pl-10 text-sm"
+              />
+            </div>
+          )}
+        </Field>
+        <Field id="guide-email" label="Email address (optional)" error={errors.email}>
           {(aria) => (
             <div className="relative">
               <Mail
@@ -133,7 +154,6 @@ export function GuideForm() {
                 type="email"
                 autoComplete="email"
                 maxLength={255}
-                required
                 placeholder="you@company.com"
                 className="h-11 rounded-sm pl-10 text-sm"
               />

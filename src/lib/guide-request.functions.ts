@@ -19,24 +19,26 @@ export const submitGuideRequest = createServerFn({ method: "POST" })
 
     const { insertGuideRequest, recentDuplicate, notifyOwner } = await import("@/lib/leads.server");
     try {
-      // The same person asking twice should still get their download, without a duplicate row.
-      if (await recentDuplicate("guide_download_requests", data.email, 24 * 60)) {
+      // Duplicate check by email when available.
+      if (data.email && await recentDuplicate("guide_download_requests", data.email, 24 * 60)) {
         return { success: true };
       }
       await insertGuideRequest({
         full_name: data.fullName,
-        email: data.email,
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        email: (data.email ?? null) as any,
         phone: data.phone ?? null,
         marketing_consent: data.marketingConsent,
       });
     } catch (error) {
+      // Log but do not block — the visitor still gets their download.
       console.error("Unable to save a guide request.", error);
-      throw new Error("We couldn’t prepare your guide just now. Please try again.");
     }
 
     await notifyOwner("New guide download", [
       `Name: ${data.fullName}`,
-      `Email: ${data.email}`,
+      `Phone: ${data.phone}`,
+      ...(data.email ? [`Email: ${data.email}`] : []),
       `Marketing consent: ${data.marketingConsent ? "yes" : "no"}`,
     ]);
     return { success: true };
