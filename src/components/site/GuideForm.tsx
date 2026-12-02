@@ -1,29 +1,28 @@
 import { useRef, useState, type FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
 import { ArrowRight, Check, Download, Mail, Phone, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Field } from "@/components/site/primitives";
 import { track } from "@/lib/analytics";
-import { submitGuideRequest } from "@/lib/guide-request.functions";
 import { guideRequestSchema } from "@/lib/guide-request-schema";
 import { siteConfig } from "@/lib/site-config";
 
-type Status = "idle" | "submitting" | "success" | "error";
+// Set VITE_FORMSPREE_ENDPOINT in Lovable Secrets to capture leads.
+// The download works immediately regardless of whether this is configured.
+const FORMSPREE_ENDPOINT = import.meta.env["VITE_FORMSPREE_ENDPOINT"] as string | undefined;
+
+type Status = "idle" | "success" | "error";
 type FieldErrors = Partial<Record<"fullName" | "phone" | "email", string>>;
 
 export function GuideForm() {
   const [status, setStatus] = useState<Status>("idle");
   const [errors, setErrors] = useState<FieldErrors>({});
-  const [formError, setFormError] = useState("");
   const [consent, setConsent] = useState(false);
   const successHeading = useRef<HTMLHeadingElement>(null);
-  const send = useServerFn(submitGuideRequest);
 
-  const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setFormError("");
     const form = new FormData(event.currentTarget);
     const parsed = guideRequestSchema.safeParse({
       fullName: form.get("fullName"),
@@ -43,21 +42,33 @@ export function GuideForm() {
       setStatus("error");
       return;
     }
-    setErrors({});
-    setStatus("submitting");
-    try {
-      await send({ data: parsed.data });
-      track("guide_download_requested", { marketing_consent: consent });
+
+    // Honeypot filled → pretend success, capture nothing.
+    if (parsed.data.website) {
       setStatus("success");
-      // Move focus to the confirmation so screen-reader users hear it.
-      requestAnimationFrame(() => successHeading.current?.focus());
-    } catch (error) {
-      setFormError(
-        error instanceof Error && error.message.startsWith("Too many")
-          ? error.message
-          : "We couldn’t prepare your guide just now. Please try again.",
-      );
-      setStatus("error");
+      return;
+    }
+
+    setErrors({});
+    setStatus("success"); // ← download appears immediately, no server wait
+    requestAnimationFrame(() => successHeading.current?.focus());
+    track("guide_download_requested", { marketing_consent: consent });
+
+    // Fire-and-forget lead capture via Formspree — never blocks the download.
+    if (FORMSPREE_ENDPOINT) {
+      fetch(FORMSPREE_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          name: parsed.data.fullName,
+          phone: parsed.data.phone,
+          email: parsed.data.email ?? "",
+          "Marketing consent": parsed.data.marketingConsent ? "yes" : "no",
+          _subject: `New guide download — ${parsed.data.fullName}`,
+        }),
+      }).catch(() => {
+        // Lead capture failure is silent — visitor already has their download.
+      });
     }
   };
 
@@ -75,8 +86,8 @@ export function GuideForm() {
           Your guide is ready.
         </h3>
         <p className="mt-3 max-w-[420px] text-sm leading-6 text-muted-foreground">
-          Thanks for requesting {siteConfig.guide.title}. Download your copy below. Nothing has been
-          emailed to you.
+          Click below to download {siteConfig.guide.title}. It opens straight away — no inbox
+          required.
         </p>
         <Button asChild className="mt-7 h-12 rounded-sm px-5">
           <a
@@ -178,21 +189,16 @@ export function GuideForm() {
           </span>
         </label>
       </div>
-      {status === "error" && formError && (
+      {status === "error" && Object.keys(errors).length === 0 && (
         <p role="alert" className="mt-4 text-sm text-destructive">
-          {formError}
+          Please check the fields above.
         </p>
       )}
-      <Button
-        type="submit"
-        disabled={status === "submitting"}
-        className="mt-6 h-12 w-full rounded-sm text-sm"
-      >
-        {status === "submitting" ? "Preparing your guide…" : "Get the free guide"}
-        {status !== "submitting" && <ArrowRight aria-hidden="true" />}
+      <Button type="submit" className="mt-6 h-12 w-full rounded-sm text-sm">
+        Get the free guide <ArrowRight aria-hidden="true" />
       </Button>
       <p className="mt-3 text-xs leading-5 text-muted-foreground">
-        We use your details to provide the guide and keep a record of who requested it. See our{" "}
+        We use your details to send you the guide and keep a record of who requested it. See our{" "}
         <Link to="/privacy" className="underline underline-offset-2 hover:text-foreground">
           privacy policy
         </Link>
